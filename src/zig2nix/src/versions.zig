@@ -66,7 +66,6 @@ pub fn write(allocator: std.mem.Allocator, json: []const u8, mirrorlist: []const
         \\  , llvmPackages_21
         \\  , llvmPackages_20
         \\  , llvmPackages_19
-        \\  , llvmPackages_18
         \\}:
         \\
         \\let
@@ -160,8 +159,8 @@ pub fn write(allocator: std.mem.Allocator, json: []const u8, mirrorlist: []const
         .{ "0_15_1", "llvmPackages_20" },
         .{ "0_14_1", "llvmPackages_19" },
         .{ "0_14_0", "llvmPackages_19" },
-        .{ "0_13_0", "llvmPackages_18" },
         // No longer maintained in nixpkgs
+        // .{ "0_13_0", "llvmPackages_18" },
         // .{ "0_12_1", "llvmPackages_17" },
         // .{ "0_12_0", "llvmPackages_17" },
         // .{ "0_11_0", "llvmPackages_16" },
