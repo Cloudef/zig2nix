@@ -6,6 +6,95 @@
 let
   bin = release: zlsBin { inherit release fetchRelease; };
 
+  meta-0_17_1 = {
+    version = "0.17.1";
+    date = "2026-12-15";
+
+    aarch64-linux = {
+      filename = "zls-aarch64-linux-0.17.1.tar.xz";
+      shasum = "b3db1b59665c43843dd903c8212c325e140892cb61c474b36745e41129ed5ccc";
+      size = 3825212;
+    };
+
+    arm64-darwin = {
+      filename = "zls-aarch64-macos-0.17.1.tar.xz";
+      shasum = "0ffc17bb6192f510f44d0b3a9422928fce3845cf9160f9a4030bf1ddcc8fb459";
+      size = 1046620;
+    };
+
+    aarch64-mingw32 = {
+      filename = "zls-aarch64-windows-0.17.1.zip";
+      shasum = "771b36aafadad3ce756b7c58e622b8ecbb04700e39f8b9a86a7e65ee2be6d4f5";
+      size = 4585288;
+    };
+
+    armv7l-linux = {
+      filename = "zls-arm-linux-0.17.1.tar.xz";
+      shasum = "1c3e0398e131c8bd6dc0642a8369fc2574443584db05d6815949437070b94e4f";
+      size = 3976156;
+    };
+
+    loongarch64-linux = {
+      filename = "zls-loongarch64-linux-0.17.1.tar.xz";
+      shasum = "84288526a08e8c8ac98f0705a29cd5ea6a833bbf2269223a4e03640455409fac";
+      size = 4195908;
+    };
+
+    riscv64-linux = {
+      filename = "zls-riscv64-linux-0.17.1.tar.xz";
+      shasum = "36029c9c880f0b6e6b3eaac6fad8ab04f48b8d4807b41c0e730bc4c9f48b36d1";
+      size = 4589520;
+    };
+
+    i686-linux = {
+      filename = "zls-x86-linux-0.17.1.tar.xz";
+      shasum = "37897e9e660cb4b9cbb8a9295d785707949b151f7caa6c893784097628f4e87d";
+      size = 4076700;
+    };
+
+    i686-mingw32 = {
+      filename = "zls-x86-windows-0.17.1.zip";
+      shasum = "929f49481569ad027f1e169d789340fdbed339fadd6ef9401729d43aad6b6f02";
+      size = 4954890;
+    };
+
+    x86_64-linux = {
+      filename = "zls-x86_64-linux-0.17.1.tar.xz";
+      shasum = "ea33f60cf1dc01bffd8c3894ebbef1979268b4e3377851fa1beb5366d369c183";
+      size = 4079264;
+    };
+
+    x86_64-darwin = {
+      filename = "zls-x86_64-macos-0.17.1.tar.xz";
+      shasum = "66e6112111b96595c99798560afae25850eaaa0a8537535446c568e6303940ff";
+      size = 1217756;
+    };
+
+    x86_64-mingw32 = {
+      filename = "zls-x86_64-windows-0.17.1.zip";
+      shasum = "4944ca5a49d77f9728ed3e30eb052e91e102daab4f70c8a2399e12fabe86533f";
+      size = 4884740;
+    };
+
+    wasm32-wasi = {
+      filename = "zls-wasm32-wasi-0.17.1.tar.xz";
+      shasum = "f1d0196edbe5042284beb88fa071d0061802b5bf2bef2714d4e8f00c527272bd";
+      size = 2471004;
+    };
+
+    powerpc64le-linux = {
+      filename = "zls-powerpc64le-linux-0.17.1.tar.xz";
+      shasum = "3fb6830c49904e2ee7411b86b106f92bebc390d523ded2b54a00b4997b75cf30";
+      size = 3909312;
+    };
+
+    s390x-linux = {
+      filename = "zls-s390x-linux-0.17.1.tar.xz";
+      shasum = "b531e531f9b700fe417c1c6cf3e8f01948635638e6ce377c1fe8343ebd3c2033";
+      size = 4350044;
+    };
+  };
+
   meta-0_17_0 = {
     version = "0.17.0";
     date = "2026-10-18";
@@ -770,7 +859,8 @@ let
   };
 in
 {
-  latest = bin meta-0_17_0;
+  latest = bin meta-0_17_1;
+  "0_17_1" = bin meta-0_17_1;
   "0_17_0" = bin meta-0_17_0;
   "0_16_1" = bin meta-0_16_1;
   "0_16_0" = bin meta-0_16_0;
