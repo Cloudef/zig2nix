@@ -10,7 +10,7 @@ https://ziglang.org/
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-* Zig master: `0.18.0-dev.2031+82a9aa7f7 @ 2026-12-26`
+* Zig master: `0.18.0-dev.2032+ce820ab09 @ 2026-12-27`
 * Zig latest: `0.17.1 @ 2026-11-02`
 * Zls latest: `0.17.1 @ 2026-12-15`
 
