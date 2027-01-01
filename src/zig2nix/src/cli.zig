@@ -113,35 +113,56 @@ pub fn run(allocator: std.mem.Allocator, cwd: ?std.fs.Dir, argv: []const []const
 }
 
 pub const TmpDir = struct {
-    path_buf: [32]u8,
-    path_len: usize,
+    /// The directory holding the temporary directory.
+    parent: std.fs.Dir,
+    name_buf: [32]u8,
+    name_len: usize,
     dir: std.fs.Dir,
 
-    fn path(self: *const @This()) []const u8 {
-        return self.path_buf[0..self.path_len];
+    fn name(self: *const @This()) []const u8 {
+        return self.name_buf[0..self.name_len];
     }
 
     pub fn close(self: *@This()) void {
         defer self.* = undefined;
-        var tmp = std.fs.openDirAbsolute("/tmp", .{}) catch return;
-        defer tmp.close();
-        tmp.deleteTree(self.path()) catch @panic("deleteTree failed");
+        self.dir.close();
+        self.parent.deleteTree(self.name()) catch @panic("deleteTree failed");
+        self.parent.close();
     }
 };
 
+/// The directory for temporary files: `$TMPDIR` if set, as in POSIX
+/// `mktemp(1)`, otherwise `/tmp`.
+pub fn tmpDirPath() []const u8 {
+    const env = std.posix.getenv("TMPDIR") orelse "";
+    return if (env.len > 0) env else "/tmp";
+}
+
 pub fn mktemp(comptime prefix: []const u8) !TmpDir {
-    var tmp = try std.fs.openDirAbsolute("/tmp", .{ .access_sub_paths = false });
-    defer tmp.close();
+    var parent = try std.fs.cwd().openDir(tmpDirPath(), .{});
+    errdefer parent.close();
     const random_bytes = 8;
     var buf: [prefix.len + random_bytes * 2]u8 = (prefix ++ ("00" ** random_bytes)).*;
     var random_part = buf[prefix.len..][0..];
     std.crypto.random.bytes(random_part[0..random_bytes]);
     const hex = std.fmt.bytesToHex(random_part[0..random_bytes], .lower);
     random_part.* = hex;
-    const dir = try tmp.makeOpenPath(&buf, .{ .no_follow = true, .access_sub_paths = false });
+    const dir = try parent.makeOpenPath(&buf, .{ .no_follow = true, .access_sub_paths = false });
     var cpy: [32]u8 = undefined;
     @memcpy(cpy[0..buf.len], &buf);
-    return .{ .path_buf = cpy, .path_len = buf.len, .dir = dir };
+    return .{ .parent = parent, .name_buf = cpy, .name_len = buf.len, .dir = dir };
+}
+
+test mktemp {
+    var tmp = try mktemp("zig2nix_test_");
+    const name = tmp.name();
+    var name_buf: [32]u8 = undefined;
+    @memcpy(name_buf[0..name.len], name);
+    var parent = try std.fs.cwd().openDir(tmpDirPath(), .{});
+    defer parent.close();
+    try parent.access(name_buf[0..name.len], .{});
+    tmp.close();
+    try std.testing.expectError(error.FileNotFound, parent.access(name_buf[0..name.len], .{}));
 }
 
 const ZigEnv = struct {
