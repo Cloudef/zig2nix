@@ -126,12 +126,13 @@ fn @"cmd::zon2lock"(arena: std.mem.Allocator, args: *std.process.ArgIterator, st
     if (std.mem.eql(u8, dest, "-")) {
         try zon2lock.write(arena, std.fs.cwd(), path, stdout, stderr);
     } else {
-        var file = try std.fs.cwd().createFile(dest, .{});
-        defer file.close();
+        // Replace the lock only once it is complete, so that a failure leaves the
+        // previous lock intact, and `zon2lock.write` can reuse its entries.
         var buf: [1024]u8 = undefined;
-        var file_writer = file.writer(&buf);
-        try zon2lock.write(arena, std.fs.cwd(), path, &file_writer.interface, stderr);
-        try file_writer.interface.flush();
+        var file = try std.fs.cwd().atomicFile(dest, .{ .write_buffer = &buf });
+        defer file.deinit();
+        try zon2lock.write(arena, std.fs.cwd(), path, &file.file_writer.interface, stderr);
+        try file.finish();
     }
 }
 
@@ -148,12 +149,11 @@ fn @"cmd::zon2nix"(arena: std.mem.Allocator, args: *std.process.ArgIterator, std
     if (std.mem.endsWith(u8, path, ".zig.zon")) {
         lock_path = try std.fmt.allocPrint(arena, "{s}2json-lock", .{path});
         if (std.fs.cwd().access(lock_path, .{})) |_| {} else |_| {
-            var file = try std.fs.cwd().createFile(lock_path, .{});
-            defer file.close();
             var buf: [1024]u8 = undefined;
-            var file_writer = file.writer(&buf);
-            try zon2lock.write(arena, std.fs.cwd(), path, &file_writer.interface, stderr);
-            try file_writer.interface.flush();
+            var file = try std.fs.cwd().atomicFile(lock_path, .{ .write_buffer = &buf });
+            defer file.deinit();
+            try zon2lock.write(arena, std.fs.cwd(), path, &file.file_writer.interface, stderr);
+            try file.finish();
         }
     }
 
